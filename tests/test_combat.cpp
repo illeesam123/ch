@@ -1,7 +1,7 @@
 #include "check.h"
 #include "sim/sim.h"
 using namespace ch;
-static World flat(int n) { World w; w.w = w.h = n; w.tt.assign(n * n, 0); w.dec = w.trench = w.brush = w.block = w.tt; return w; }
+static World flat(int n) { World w; w.init(n, n); return w; }
 static int run(int na, int nb, uint32_t seed, double* t = nullptr) {
   Sim s(flat(40), seed);
   for (int i = 0; i < na; i++) s.spawn(0, 10 + i % 3 * .6, 20 + i / 3 * .6);

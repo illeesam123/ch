@@ -2,7 +2,7 @@
 #include "sim/pathfind.h"
 #include <algorithm>
 using namespace ch;
-static World flat(int n) { World w; w.w = w.h = n; w.tt.assign(n * n, 0); w.dec = w.trench = w.brush = w.block = w.tt; return w; }
+static World flat(int n) { World w; w.init(n, n); return w; }
 int main() {
   World w = flat(20);
   PathResult r = findPath(w, {1, 1, 10, 1});
