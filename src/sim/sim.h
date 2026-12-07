@@ -16,7 +16,7 @@ enum class UState { Idle, Move };
 
 struct Unit {
   int id = 0, team = 0;
-  double x = 0, y = 0, hp = SOLDIER_HP, cool = 0;
+  double x = 0, y = 0, hp = SOLDIER_HP, cool = 0, face = 0;  // face: 바라보는 방향(라디안, atan2(dy,dx))
   bool dead = false;
   UState state = UState::Idle;
   std::vector<int> path;  // 남은 칸 경로(앞에서부터)
@@ -36,6 +36,8 @@ class Sim {
   int spawn(int team, double x, double y);
   // (tx,ty) 칸으로 이동 명령. 길이 없으면 false.
   bool orderMove(int unitId, int tx, int ty);
+  // 여러 병사를 한 칸 둘레의 빈 칸으로 흩어서 보낸다(원본 orderMove 의 링 배치). 명령을 받은 수를 돌려준다.
+  int orderMoveGroup(const std::vector<int>& ids, int tx, int ty);
   void step(double dt);
   int alive(int team) const;
   Unit* find(int id);

@@ -28,6 +28,29 @@ double World::terrainSpeed(double x, double y) const {
   uint8_t k = tt[i];
   return bs * (k == T_WATER ? .5 : k == T_ROUGH ? .88 : k == T_ICE ? 1.08 : 1.0);
 }
+void World::cornerHeights(int x, int y, double out[4]) const {
+  int i = y * w + x;
+  double b = (lv[i] - GROUND_LV) * LV_UNIT;
+  if (tt[i] == T_WATER && up[i] != 1) b -= .28;
+  else if (trench[i] == 255) b -= .3;
+  else if (trench[i] > 0) b -= .22;
+  out[0] = out[1] = out[2] = out[3] = b;
+  double s2 = 2 * LV_UNIT;
+  switch (sl[i]) {
+    case 1: out[1] += s2; out[2] += s2; break;
+    case 2: out[0] += s2; out[3] += s2; break;
+    case 3: out[2] += s2; out[3] += s2; break;
+    case 4: out[0] += s2; out[1] += s2; break;
+    default: break;
+  }
+}
+double World::groundHeight(double x, double y) const {
+  int tx = (int)std::floor(x), ty = (int)std::floor(y);
+  tx = std::min(std::max(tx, 0), w - 1); ty = std::min(std::max(ty, 0), h - 1);
+  double c[4]; cornerHeights(tx, ty, c);
+  double fx = std::min(1.0, std::max(0.0, x - tx)), fy = std::min(1.0, std::max(0.0, y - ty));
+  return (c[0] * (1 - fx) + c[1] * fx) * (1 - fy) + (c[3] * (1 - fx) + c[2] * fx) * fy;
+}
 double World::stepCost(int i) const {
   double c = trench[i] == 255 ? 3 : trench[i] > 0 ? .8 : 1;
   c *= (tt[i] == T_WATER && up[i] != 1) ? 2.4 : tt[i] == T_ROUGH ? 1.15 : 1;

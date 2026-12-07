@@ -13,6 +13,7 @@ const ObDef& obDef(ObType t);
 struct Obstacle { ObType type; int x, y, size; double v; bool alive = true; };
 
 constexpr int GROUND_LV = 6;  // 지면 층(언덕은 +2씩, 반층은 +1)
+constexpr double LV_UNIT = .3;  // 한 층(lv 1)의 3D 높이(타일 한 변 = 1)
 
 enum class Biome { Plain, Swamp, Snow, Arid };
 
@@ -45,8 +46,11 @@ struct World {
   bool inb(int x, int y) const { return x >= 0 && y >= 0 && x < w && y < h; }
   int idx(int x, int y) const { return y * w + x; }
   bool passable(int x, int y) const { return inb(x, y) && !block[idx(x, y)]; }
-  // 고도(층 단위; 경사는 반층 보정 없이 칸 대표값)
-  double elev(int i) const { return lv[i]; }
+  // 타일 윗면 네 꼭짓점의 3D 높이: [0]=(x,y) [1]=(x+1,y) [2]=(x+1,y+1) [3]=(x,y+1).
+  // 층·경사·물(낮음)·참호(파임)를 반영한다. 렌더러와 시뮬(병사 높이)이 같은 값을 쓴다.
+  void cornerHeights(int x, int y, double out[4]) const;
+  // 월드 좌표 (x,y)의 지표 높이(타일 안에서 쌍선형 보간)
+  double groundHeight(double x, double y) const;
   // JS terrainSpeed(): 병사 이동 배율
   double terrainSpeed(double x, double y) const;
   // JS findPath 의 칸 이동 비용 배율
